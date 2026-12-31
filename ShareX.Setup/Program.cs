@@ -98,7 +98,7 @@ namespace ShareX.Setup
         private const string RecorderDevicesVersion = "0.12.10";
         private static string RecorderDevicesDownloadURL = $"https://github.com/ShareX/RecorderDevices/releases/download/v{RecorderDevicesVersion}/recorder-devices-{RecorderDevicesVersion}-setup.exe";
         private const string ExifToolVersion = "13.29";
-        private static string ExifToolDownloadURL = $"https://github.com/ShareX/ExifTool/releases/download/v{ExifToolVersion}/exiftool-{ExifToolVersion}-win64.zip";
+        private static string ExifToolDownloadURL = $"https://community.chocolatey.org/api/v2/package/exiftool/{ExifToolVersion}.0";
 
         private static void Main(string[] args)
         {
@@ -452,14 +452,18 @@ namespace ShareX.Setup
         {
             if (!File.Exists(ExifToolPath))
             {
-                string fileName = Path.GetFileName(ExifToolDownloadURL);
-                string filePath = Path.Combine(OutputDir, fileName);
+                string fileName = $"exiftool-{ExifToolVersion}_64";
+                string filePath = Path.Combine(OutputDir, "exiftool.nupkg");
+                string extractedDir = Path.Combine(OutputDir, fileName);
 
                 Console.WriteLine("Downloading: " + ExifToolDownloadURL);
                 WebHelpers.DownloadFileAsync(ExifToolDownloadURL, filePath).GetAwaiter().GetResult();
 
                 Console.WriteLine("Extracting: " + filePath);
-                ZipManager.Extract(filePath, OutputDir);
+                ZipManager.Extract(filePath, OutputDir, false, entry => entry.Name == fileName + ".zip");
+                ZipManager.Extract(extractedDir + ".zip", OutputDir);
+                File.Move(Path.Combine(extractedDir, "exiftool(-k).exe"), ExifToolPath);
+                Directory.Move(Path.Combine(extractedDir, "exiftool_files"), Path.Combine(OutputDir, "exiftool_files"));
             }
         }
 
